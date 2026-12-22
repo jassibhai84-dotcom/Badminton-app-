@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<title>Badminton Pro</title>
+<style>
+:root{--bg:#101820;--panel:#192631;--panel2:#223440;--lime:#c8f169;--text:#f5f7f8;--muted:#aab8c1;--line:#344651;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 14px;background:linear-gradient(135deg,#182a31,#101820)}
+h1{margin:0;font-size:26px;letter-spacing:.2px}header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 14px;background:#14212a;position:sticky;top:0;z-index:2}
+nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:22px;padding:10px 14px;font-weight:650}
+nav button.active{background:var(--lime);color:#17220d;border-color:var(--lime)}
+main{max-width:760px;margin:auto;padding:16px 14px 40px}.tab{display:none}.tab.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px;color:var(--lime)}
+.small{color:var(--muted);font-size:13px}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+button,.btn{border:0;border-radius:12px;padding:12px 14px;background:var(--lime);color:#17220d;font-weight:750;font-size:14px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button.danger{background:#482b31;color:#ffdce0}
+input,select,textarea{width:100%;background:#101b23;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;margin:5px 0 10px}
+label{font-size:13px;color:var(--muted)}
+.scoreboard{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.player{background:#101b23;border:1px solid var(--line);border-radius:15px;padding:14px;text-align:center}
+.player strong{display:block;font-size:16px;overflow-wrap:anywhere}.score{font-size:48px;font-weight:850;margin:8px 0;color:var(--lime);font-variant-numeric:tabular-nums}
+.player button{width:100%;margin:4px 0}.center{text-align:center}.pill{display:inline-block;background:#2b3c47;color:var(--muted);padding:5px 9px;border-radius:20px;font-size:12px}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#101b23;border-radius:12px;padding:14px}.stat b{display:block;font-size:24px;color:var(--lime)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:8px}
+</style>
+</head>
+<body>
+<header><h1>🏸 Badminton Pro</h1><p>Your court-side companion · Version 1.0</p></header>
+<nav>
+<button class="active" data-tab="score">Score</button><button data-tab="training">Training</button><button data-tab="history">History</button><button data-tab="rules">Rules</button><button data-tab="settings">Settings</button>
+</nav>
+<main>
+<section id="score" class="tab active">
+<div class="card"><h2>Match scoreboard</h2><div class="row"><div><label>Player / Team A</label><input id="nameA" value="Player A" maxlength="24"></div><div><label>Player / Team B</label><input id="nameB" value="Player B" maxlength="24"></div></div>
+<div class="row"><div><label>Match format</label><select id="format"><option>Singles</option><option>Doubles</option></select></div><div><label>Points to win</label><select id="target"><option value="21">21 points</option><option value="15">15 points</option><option value="11">11 points</option></select></div></div>
+<div class="scoreboard"><div class="player"><strong id="labelA">Player A</strong><div class="score" id="scoreA">0</div><button onclick="point('A')">+ Point</button><button class="secondary" onclick="undo('A')">− Undo point</button></div><div class="player"><strong id="labelB">Player B</strong><div class="score" id="scoreB">0</div><button onclick="point('B')">+ Point</button><button class="secondary" onclick="undo('B')">− Undo point</button></div></div>
+<p class="center small" id="matchStatus">Ready to play · Best of 3 games</p>
+<div class="row"><button class="secondary" onclick="nextGame()">Next game</button><button class="danger" onclick="resetMatch()">Reset match</button></div>
+<button style="width:100%;margin-top:10px" onclick="saveMatch()">Save match to history</button>
+</div>
+<div class="card"><h3>Quick note</h3><p class="small">Tap + Point after each rally. A game is won at the selected target with a 2-point lead; at 30, 30–29 wins.</p></div>
+</section>
+<section id="training" class="tab">
+<div class="card"><h2>My training</h2><p class="small">Add your own drills and tick them off as you finish.</p>
+<label>Exercise / drill</label><input id="drillName" placeholder="e.g. Footwork shadow practice">
+<label>Duration or reps</label><input id="drillTime" placeholder="e.g. 10 minutes or 3 × 12">
+<button onclick="addDrill()">Add exercise</button><div id="drills"></div>
+</div>
+<div class="card"><h3>Training reminder</h3><p class="small">Warm up first, use good technique, take water breaks and stop if you feel pain or dizzy.</p></div>
+</section>
+<section id="history" class="tab">
+<div class="card"><h2>Match history</h2><div class="statgrid"><div class="stat"><span class="small">Saved matches</span><b id="matchCount">0</b></div><div class="stat"><span class="small">Games recorded</span><b id="gameCount">0</b></div></div><div id="matches" style="margin-top:12px"></div><button class="danger" onclick="clearHistory()">Clear history</button></div>
+</section>
+<section id="rules" class="tab">
+<div class="card"><h2>Quick badminton rules</h2>
+<div class="item"><b>Scoring</b><p class="small">Rally-point scoring: a point is awarded after every rally. Matches are normally best of 3 games to 21.</p></div>
+<div class="item"><b>Winning a game</b><p class="small">Reach 21 with at least a 2-point lead. At 29-all, the side scoring the 30th point wins.</p></div>
+<div class="item"><b>Serving</b><p class="small">Serve diagonally into the opposite service court. At an even score, serve from the right; at an odd score, serve from the left.</p></div>
+<div class="item"><b>During a rally</b><p class="small">The shuttle must land inside the court boundaries. A shuttle landing on a line is in. You cannot hit the shuttle twice in succession.</p></div>
+<div class="item"><b>Singles and doubles</b><p class="small">Singles uses the narrow side boundaries. Doubles uses the wider side boundaries during rallies; the doubles service court is shorter.</p></div>
+<p class="small">These are quick summaries. Check the current BWF Laws of Badminton for the full official rules.</p>
+</div>
+</section>
+<section id="settings" class="tab">
+<div class="card"><h2>App settings</h2><label>App name</label><input id="appName" value="Badminton Pro"><button onclick="changeAppName()">Update app name</button>
+<div class="item"><h3>Your data</h3><p class="small">Your matches and drills are stored on this device in this browser. They are not automatically synced to other devices.</p><button class="secondary" onclick="exportData()">Export backup</button></div>
+<div class="item"><h3>Restore backup</h3><p class="small">Choose a backup JSON file previously exported from this app.</p><input type="file" id="backupFile" accept=".json,application/json" onchange="importData(event)"></div>
+</div>
+</section>
+<footer>Badminton Pro · Made for practice and play</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let a=0,b=0,game=1,gamesA=0,gamesB=0,history=JSON.parse(localStorage.getItem('bp_history')||'[]'),drills=JSON.parse(localStorage.getItem('bp_drills')||'[]');
+document.querySelectorAll('nav button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('nav button,.tab').forEach(x=>x.classList.remove('active'));btn.classList.add('active');$(btn.dataset.tab).classList.add('active');if(btn.dataset.tab==='history')renderHistory();if(btn.dataset.tab==='training')renderDrills()}));
+function target(){return +$('target').value}
+function render(){ $('scoreA').textContent=a;$('scoreB').textContent=b;$('labelA').textContent=$('nameA').value||'Player A';$('labelB').textContent=$('nameB').value||'Player B';let lead=(a>=target()||b>=target())&&(Math.abs(a-b)>=2||Math.max(a,b)>=30);$('matchStatus').textContent=lead?((a>b?$('nameA').value:$('nameB').value)+' wins game '+game+'!'):'Game '+game+' · '+gamesA+'–'+gamesB+' games';}
+function point(w){if((a>=target()||b>=target())&&(Math.abs(a-b)>=2||Math.max(a,b)>=30))return; if(w==='A')a++;else b++;render()}
+function undo(w){if(w==='A')a=Math.max(0,a-1);else b=Math.max(0,b-1);render()}
+function nextGame(){if(!((a>=target()||b>=target())&&(Math.abs(a-b)>=2||Math.max(a,b)>=30))){alert('Finish the current game first.');return}if(a>b)gamesA++;else gamesB++;game++;a=0;b=0;render()}
+function resetMatch(){if(confirm('Reset current match scores?')){a=b=0;game=1;gamesA=gamesB=0;render()}}
+function saveMatch(){if(a===0&&b===0&&gamesA===0&&gamesB===0){alert('Play some points before saving.');return}let gA=gamesA,gB=gamesB;if(a>b)gA++;else if(b>a)gB++;history.unshift({date:new Date().toLocaleString(),A:$('nameA').value||'Player A',B:$('nameB').value||'Player B',score:a+'–'+b,games:gA+'–'+gB,format:$('format').value});localStorage.setItem('bp_history',JSON.stringify(history));alert('Match saved!');renderHistory()}
+function renderHistory(){$('matchCount').textContent=history.length;$('gameCount').textContent=history.reduce((n,m)=>n+(m.games.split('–').reduce((x,y)=>x+(+y||0),0)),0);$('matches').innerHTML=history.length?history.map(m=>`<div class="item"><b>${escapeHtml(m.A)} vs ${escapeHtml(m.B)}</b><div class="small">${escapeHtml(m.date)} · ${escapeHtml(m.format)} · Games ${escapeHtml(m.games)} · Current ${escapeHtml(m.score)}</div></div>`).join(''):'<p class="small">No matches saved yet.</p>'}
+function clearHistory(){if(confirm('Delete all saved match history?')){history=[];localStorage.setItem('bp_history','[]');renderHistory()}}
+function addDrill(){let n=$('drillName').value.trim(),t=$('drillTime').value.trim();if(!n){alert('Enter an exercise name.');return}drills.push({n,t,done:false});localStorage.setItem('bp_drills',JSON.stringify(drills));$('drillName').value='';$('drillTime').value='';renderDrills()}
+function renderDrills(){$('drills').innerHTML=drills.length?drills.map((d,i)=>`<div class="item row"><div><b>${escapeHtml(d.n)}</b><div class="small">${escapeHtml(d.t||'No duration set')}</div></div><button class="secondary" onclick="toggleDrill(${i})">${d.done?'Done ✓':'Mark done'}</button><button class="danger" onclick="deleteDrill(${i})">Delete</button></div>`).join(''):'<p class="small">No exercises yet. Add your first drill above.</p>'}
+function toggleDrill(i){drills[i].done=!drills[i].done;localStorage.setItem('bp_drills',JSON.stringify(drills));renderDrills()}
+function deleteDrill(i){drills.splice(i,1);localStorage.setItem('bp_drills',JSON.stringify(drills));renderDrills()}
+function changeAppName(){let n=$('appName').value.trim();if(n){document.querySelector('h1').textContent='🏸 '+n;document.title=n}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportData(){let blob=new Blob([JSON.stringify({history,drills},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='badminton-pro-backup.json';link.click();URL.revokeObjectURL(url)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.history)||!Array.isArray(d.drills))throw Error();history=d.history;drills=d.drills;localStorage.setItem('bp_history',JSON.stringify(history));localStorage.setItem('bp_drills',JSON.stringify(drills));renderHistory();renderDrills();alert('Backup restored.')}catch(_){alert('That backup file is not valid.')}};r.readAsText(f)}
+$('nameA').addEventListener('input',render);$('nameB').addEventListener('input',render);render();renderHistory();renderDrills();
+</script>
+</body></html>
